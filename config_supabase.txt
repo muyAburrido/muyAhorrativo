@@ -1,0 +1,2 @@
+const SUPABASE_URL = "https://cbopsuvcnivyntyxtpfh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_NB4fPXB0quURjjJ5y01PqQ_oRDM3DLR"; // es pública: la protege RLS + login
