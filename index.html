@@ -94,7 +94,7 @@ button{touch-action:manipulation}
 
 /* ---- Responsive ---- */
 header,main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-.kp{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.kp{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .ln .pk,.ln .q{grid-column:1/3}
 .gl{display:grid;grid-template-columns:1fr;gap:0 12px}
 @media(max-width:420px){.g2{grid-template-columns:1fr}.cu{padding:16px}.big{font-size:40px}.acc .bt{flex:1 1 auto}.mes{font-size:20px}}
@@ -116,6 +116,25 @@ header,main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(1
   .cf>div+div h2:first-child{margin-top:18px!important}
 }
 @media(min-width:1280px){header,main{max-width:1100px}}
+
+/* ---- Período, alertas y fijos ---- */
+.per{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;position:relative}
+.per .pk{width:auto;min-width:0;min-height:42px;padding:6px 10px;font-family:var(--fd);text-transform:uppercase;letter-spacing:.03em;font-size:18px}
+.ak{display:grid;gap:12px;grid-template-columns:1fr;margin:14px 0 6px}
+.ak .it{margin:0;align-items:flex-start}
+.ak .it.hl{border-color:var(--y)}
+.fx{padding:10px 0;border-bottom:1px solid var(--ln)}
+.fx .fg{display:grid;grid-template-columns:72px 1fr 1fr;gap:8px;margin-top:8px}
+@media(min-width:600px){.ak{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.ib{padding:8px}.per{gap:6px}.per .pk{font-size:16px;padding:6px 8px}}
+#selMes{justify-content:flex-start;gap:6px}
+.per{flex:0 1 auto}
+.ib:disabled{opacity:.3;cursor:default}
+@media(min-width:900px){
+  header{z-index:7}
+  #selMes{position:fixed;top:14px;left:12px;width:184px;justify-content:space-between;gap:0;padding:0;z-index:7}
+  nav{padding-top:76px}
+}
 
 /* ---- Marca Muy Ahorrativo ---- */
 .mes,.big,h2{font-family:var(--fd);font-weight:400;letter-spacing:.03em}
@@ -154,14 +173,14 @@ dialog{border:1px solid var(--ln)}
     <div class="bar"><h1><img class="logo" alt="Muy Ahorrativo" src="data:image/webp;base64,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"></h1><button class="ib t" id="salir">Salir</button></div>
     <div class="bar" id="selMes">
       <button class="ib" data-m="-1" aria-label="Mes anterior">‹</button>
-      <div class="mes" id="mesTxt"></div>
+      <div class="per"><select id="selP" aria-label="Período (AAAA-MM)"></select></div>
       <button class="ib" data-m="1" aria-label="Mes siguiente">›</button>
     </div>
   </header>
   <main id="vista"></main>
   <nav>
-    <button data-t="mov">Diario</button>
     <button data-t="res">Resumen</button>
+    <button data-t="mov">Diario</button>
     <button data-t="pend">Pendientes</button>
     <button data-t="tk">Tickets</button>
     <button data-t="cfg">Listas</button>
@@ -231,7 +250,8 @@ dialog{border:1px solid var(--ln)}
     <div class="acc"><button type="button" class="bt s" data-cerrar>Cancelar</button><button class="bt">Confirmar pago</button></div>
   </form>
 </dialog>
-<dialog id="dCopia"><div class="cu" id="cuCopia"></div></dialog>
+<dialog id="dCierre"><div class="cu" id="cuCierre"></div></dialog>
+<dialog id="dFijos"><div class="cu" id="cuFijos"></div></dialog>
 <datalist id="prods"></datalist>
 <dialog id="dPick"><div class="pkq"><input id="pkq" type="search" placeholder="Buscar…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar"></div><div id="pkl" role="listbox"></div></dialog>
 <div id="toast" hidden></div>
@@ -252,10 +272,12 @@ const cl = n => n < 0 ? 'neg' : 'pos';
 const hoy = () => new Date().toLocaleDateString('sv');
 const dd = f => f.slice(8) + '/' + f.slice(5, 7);
 const dlabel = f => { const [y, m, d] = f.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-AR', {weekday: 'short', day: 'numeric'}); };
+const dsem = f => { const [y, m, d] = f.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-AR', {weekday: 'short'}) + ' ' + dd(f); };
+const mesTxt = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('es-AR', {month: 'long', year: 'numeric'}); };
 const nom = (a, k, id) => (a.find(x => x[k] == id) || {}).descripcion;
 const idDe = (a, k, n) => (a.find(x => x.descripcion === n) || {})[k];
 const idPend = () => idDe(S.estados, 'id_estado_movimiento', 'Pendiente de pago');
-const S = {tipos: [], estados: [], descs: [], cats: [], tickets: [], movs: [], tab: 'mov', mes: hoy().slice(0, 7), edit: null, prods: null};
+const S = {tipos: [], estados: [], descs: [], cats: [], tickets: [], movs: [], tab: 'res', mes: hoy().slice(0, 7), edit: null, prods: null, cerrados: new Set(), pends: [], pendAll: [], pendTodos: false, meses: new Set()};
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let tt;
@@ -264,6 +286,7 @@ const err = e => { console.error(e); toast(e.code === '23503' ? 'No se puede com
   : e.code === '23505' ? 'Ya existe un registro con ese nombre.' : 'Error: ' + e.message); };
 const descN = m => nom(S.descs, 'id_descripcion_movimiento', m.id_descripcion_movimiento);
 const totTk = t => t.f_tickets_detalle.reduce((s, l) => s + Number(l.precio_total), 0);
+const unidTk = t => t.f_tickets_detalle.reduce((s, l) => s + Number(l.cantidad), 0);
 const pagTk = t => t.f_movimientos.reduce((s, m) => s + Math.abs(+m.saldo_ars), 0);
 const opts = (a, k, sel) => a.map(x => `<option value="${x[k]}"${x[k] == sel ? ' selected' : ''}>${esc(x.descripcion)}</option>`).join('');
 
@@ -273,11 +296,11 @@ function rango() {
   return [S.mes + '-01', n + '-01'];
 }
 function moverMes(d) {
-  let [y, m] = S.mes.split('-').map(Number); m += d;
-  if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
-  S.mes = `${y}-${String(m).padStart(2, '0')}`;
+  const l = mesesDisp(), i = l.indexOf(S.mes) + d;
+  if (d > 0 && S.mes >= limite()) { pedirCierrePrevio(shiftMes(S.mes, 1)); return false; }
+  if (i >= 0 && i < l.length) S.mes = l[i];
+  return true;
 }
-
 const shiftMes = (ym, d) => { let [y, m] = ym.split('-').map(Number); m += d; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return `${y}-${String(m).padStart(2, '0')}`; };
 const rangoDe = ym => [ym + '-01', shiftMes(ym, 1) + '-01'];
 
@@ -292,6 +315,10 @@ async function arrancar() {
     db.from('d_categoria').select('*').order('categoria_principal').order('categoria_secundaria')]);
   const e = r.find(x => x.error); if (e) return err(e.error);
   [S.tipos, S.estados, S.descs, S.cats] = r.map(x => x.data);
+  const pr = await db.from('f_periodos').select('periodo');
+  if (pr.error) toast('Falta ejecutar 06_cierre_de_mes.sql en Supabase para usar el cierre de mes.');
+  else { S.cerrados = new Set(pr.data.map(p => String(p.periodo).slice(0, 7))); S.mes = actual(); }
+  await cargarMeses();
   render();
 }
 (async () => {
@@ -322,26 +349,31 @@ async function cargarTickets() {
 
 // ---------- Vistas ----------
 async function render() {
-  const [y, m] = S.mes.split('-').map(Number);
-  $('#mesTxt').textContent = new Date(y, m - 1, 1).toLocaleDateString('es-AR', {month: 'long', year: 'numeric'});
-  $('#selMes').hidden = ['tk', 'cfg', 'pend'].includes(S.tab); $('#fab').hidden = S.tab === 'cfg';
+  sincPeriodo();
+  $('#selMes').hidden = ['tk', 'cfg'].includes(S.tab); $('#fab').hidden = S.tab === 'cfg';
   $$('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.t === S.tab));
   badge();
   if (S.tab === 'cfg') return vCfg();
   $('#vista').innerHTML = '<p class="hint" style="margin:24px 4px">Cargando…</p>';
   if (S.tab === 'tk') { await cargarTickets(); vTk(); }
   else if (S.tab === 'pend') { await cargarPend(); vPend(); }
-  else { await cargarMovs(); S.tab === 'mov' ? vMov() : vRes(); }
+  else { await Promise.all([cargarMovs(), S.tab === 'res' ? pedirPend().then(p => S.pends = p) : 0]); S.tab === 'mov' ? vMov() : vRes(); }
 }
 async function badge() {
   const id = idDe(S.estados, 'id_estado_movimiento', 'Pendiente de pago'); if (!id) return;
-  const {count} = await db.from('f_movimientos').select('id_movimiento', {count: 'exact', head: true}).eq('id_estado_movimiento', id);
+  const [a, b] = rangoDe(S.mes);
+  const {count} = await db.from('f_movimientos').select('id_movimiento', {count: 'exact', head: true}).eq('id_estado_movimiento', id).gte('fecha', a).lt('fecha', b);
   $('nav [data-t=pend]').textContent = 'Pendientes' + (count ? ` (${count})` : '');
 }
+async function pedirPend() {
+  const {data, error} = await db.from('f_movimientos').select('*').eq('id_estado_movimiento', idPend()).order('fecha').order('id_movimiento');
+  if (error) { err(error); return []; }
+  return data;
+}
 async function cargarPend() {
-  const {data, error} = await db.from('f_movimientos').select('*').eq('id_estado_movimiento', idDe(S.estados, 'id_estado_movimiento', 'Pendiente de pago'))
-    .order('fecha').order('id_movimiento');
-  error ? err(error) : S.movs = data;
+  S.pendAll = await pedirPend();
+  const [a, b] = rangoDe(S.mes);
+  S.movs = S.pendAll.filter(m => m.fecha >= a && m.fecha < b);
 }
 function pagar(id) {
   const m = S.movs.find(x => x.id_movimiento == id); if (!m) return;
@@ -354,10 +386,12 @@ function pagar(id) {
 $('#fPago').onsubmit = async e => {
   e.preventDefault();
   const m = S.pago, fp = e.target.elements.fp.value;
+  if (cerrado(fp)) return toast(msgCerrado(fp));
+  if (fp.slice(0, 7) > limite()) { $('#dPago').close(); return fueraLimite(fp); }
   const {error} = await db.from('f_movimientos').update({id_estado_movimiento: idDe(S.estados, 'id_estado_movimiento', 'Pagado'),
     fecha: fp, fecha_vencimiento: m.fecha_vencimiento || m.fecha}).eq('id_movimiento', m.id_movimiento);
   if (error) return err(error);
-  $('#dPago').close(); toast(`Pagado el ${dd(fp)}: ya figura en el Diario`); render();
+  S.meses.add(fp.slice(0, 7)); $('#dPago').close(); toast(`Pagado el ${dd(fp)}: ya figura en el Diario`); render();
 };
 const vacio = t => `<p class="hint" style="margin:32px 4px">${t}</p>`;
 const montos = m => [m.saldo_ars != 0 && `<div class="${cl(m.saldo_ars)}">${ars(m.saldo_ars)}</div>`,
@@ -369,7 +403,7 @@ function avisoResp() {
   return dias > 30 ? `<p class="hint w" style="margin:10px 4px 0">${u ? 'Hace más de 30 días que no descargás un respaldo.' : 'Todavía no descargaste ningún respaldo.'} Podés hacerlo en la pestaña Listas.</p>` : '';
 }
 function vMov() {
-  const barra = '<div class="add" style="margin:12px 0 0"><button class="bt s" id="bCopia">Copiar del mes anterior</button></div>' + avisoResp();
+  const barra = avisoResp() + (cerrado(S.mes + '-01') ? '<p class="hint w" style="margin:10px 4px 0">Período cerrado: solo lectura.</p>' : '');
   if (!S.movs.length) return $('#vista').innerHTML = barra + vacio('No hay movimientos este mes. Tocá + para cargar el primero.');
   let h = barra, dia = '';
   for (const m of S.movs) {
@@ -380,29 +414,45 @@ function vMov() {
   $('#vista').innerHTML = h + '</div>';
 }
 function vPend() {
-  if (!S.movs.length) return $('#vista').innerHTML = vacio('No tenés pagos pendientes.');
+  const otros = S.pendAll.filter(m => !S.movs.includes(m)), vOtros = otros.filter(m => m.fecha < hoy()).length;
+  const barra = `<div class="add" style="margin:12px 0 0"><button class="bt s" id="bFijos">Cargar fijos de ${esc(mesTxt(S.mes))}</button></div>` +
+    (otros.length ? `<p class="hint" style="margin:0 4px 4px">Hay ${otros.length} pendiente${otros.length > 1 ? 's' : ''} con vencimiento en otros períodos${vOtros ? `, <span class="neg">${vOtros} ya vencido${vOtros > 1 ? 's' : ''}</span>` : ''}. Cambiá el período arriba para verlos.</p>` : '');
+  if (!S.movs.length) return $('#vista').innerHTML = barra + vacio('No hay pagos pendientes con vencimiento en ' + esc(mesTxt(S.mes)) + '.');
   const tA = S.movs.reduce((s, m) => s + +m.saldo_ars, 0), tU = S.movs.reduce((s, m) => s + +m.saldo_usd, 0);
-  $('#vista').innerHTML = `<div class="hero"><small>Total pendiente</small><div class="big">${ars(-tA)}</div>${tU ? `<small>y ${usd(-tU)}</small>` : ''}</div><div style="height:14px"></div><div class="gl">` +
-    S.movs.map(m => `<div class="fl"><span data-id="${m.id_movimiento}" style="cursor:pointer"><b>${esc(descN(m))}</b><small class="hint ${m.fecha < hoy() ? 'neg' : ''}" style="display:block">Vence ${dlabel(m.fecha)} ${dd(m.fecha)}${m.fecha < hoy() ? ' (vencido)' : ''}${m.extra ? ', ' + esc(m.extra) : ''}</small></span><span class="m">${montos(m)}</span><button class="bt" data-pay="${m.id_movimiento}">Pagado</button></div>`).join('') + '</div>';
+  $('#vista').innerHTML = barra + `<div class="hero"><small>Pendiente de ${esc(mesTxt(S.mes))}</small><div class="big">${ars(-tA)}</div>${tU ? `<small>y ${usd(-tU)}</small>` : ''}</div><div style="height:14px"></div><div class="gl">` +
+    S.movs.map(m => `<div class="fl"><span data-id="${m.id_movimiento}" style="cursor:pointer"><b>${esc(descN(m))}</b><small class="hint ${m.fecha < hoy() ? 'neg' : ''}" style="display:block">Vence ${dsem(m.fecha)}${m.fecha < hoy() ? ' (vencido)' : ''}${m.extra ? ', ' + esc(m.extra) : ''}</small></span><span class="m">${montos(m)}</span><button class="bt" data-pay="${m.id_movimiento}">Pagado</button></div>`).join('') + '</div>';
 }
 
 function vRes() {
+  const hoyS = hoy(), venc = m => m.fecha_vencimiento || m.fecha, P = (S.pends || []).filter(m => venc(m).slice(0, 7) === S.mes);
+  const tP = P.reduce((s, m) => s + Math.abs(+m.saldo_ars), 0), tPU = P.reduce((s, m) => s + Math.abs(+m.saldo_usd), 0);
+  const hoyL = P.filter(m => venc(m) === hoyS), nV = P.filter(m => venc(m) < hoyS).length;
+  const alertas = `<div class="ak">
+    <button class="it" data-go="pend"><span><b>Pendientes de pago</b><small>${P.length ? `${P.length} pago${P.length > 1 ? 's' : ''}` : 'Sin pagos pendientes'}${nV ? `, <span class="neg">${nV} vencido${nV > 1 ? 's' : ''}</span>` : ''}</small></span><span class="m" style="font-size:20px">${ars(tP)}${tPU ? `<small>${usd(tPU)}</small>` : ''}</span></button>` +
+    (hoyS.slice(0, 7) === S.mes ? `<button class="it${hoyL.length ? ' hl' : ''}" data-go="pend"><span><b>Vencen hoy</b>${hoyL.length ? hoyL.map(m => `<small>${esc(descN(m))}</small>`).join('') : '<small>Sin vencimientos hoy</small>'}</span><span class="m">${hoyL.length ? ars(hoyL.reduce((s, m) => s + Math.abs(+m.saldo_ars), 0)) : ''}</span></button>` : '') + '</div>';
+
   let ing = 0, gas = 0, gasU = 0; const por = {};
   for (const m of S.movs) {
     const t = nom(S.tipos, 'id_tipo_movimiento', m.id_tipo_movimiento);
     if (t === 'Crédito') ing += +m.saldo_ars;
     if (t === 'Débito') { gas += +m.saldo_ars; gasU += +m.saldo_usd; const d = descN(m); por[d] = (por[d] || 0) + +m.saldo_ars; }
   }
-  if (!S.movs.length) return $('#vista').innerHTML = vacio('Sin movimientos este mes.');
   const filas = Object.entries(por).filter(([, v]) => v !== 0).sort((a, b) => a[1] - b[1]);
   const tot = filas.reduce((s, [, v]) => s + v, 0) || -1, max = filas.length ? filas[0][1] : -1;
-  $('#vista').innerHTML = `<div class="rs"><div>
-    <div class="hero"><small>Gastado en ${esc($('#mesTxt').textContent)}</small><div class="big">${ars(-gas)}</div></div>
+  const cuerpo = !S.movs.length ? vacio('Sin movimientos en ' + esc(mesTxt(S.mes)) + '.') : `<div class="rs"><div>
+    <div class="hero"><small>Gastado en ${esc(mesTxt(S.mes))}</small><div class="big">${ars(-gas)}</div></div>
     <div class="kp"><div><small>Ingresos</small>${ars(ing)}</div><div class="${cl(ing + gas)}"><small>Balance</small>${ars(ing + gas)}</div><div><small>Gastos USD</small>${usd(-gasU)}</div></div>
     </div><div>
     <h2 style="margin:6px 4px 0">Gastos por categoría</h2>
     ${filas.map(([d, v]) => `<div class="row"><span>${esc(d)}</span><span>${ars(-v)} (${Math.round(v / tot * 100)}%)</span><i><u style="width:${v / max * 100}%"></u></i></div>`).join('') || vacio('Sin gastos este mes.')}
     </div></div>`;
+
+  const cer = cerrado(S.mes + '-01'), ult = [...S.cerrados].sort().pop();
+  const cierre = cer
+    ? '<p class="hint w" style="margin:0 4px 8px">Este período está cerrado: solo lectura.</p>' + (S.mes === ult ? '<button class="bt s" id="bReabrir">Reabrir este mes</button>' : '<p class="hint" style="margin:0 4px">Para reabrirlo, reabrí antes los períodos posteriores.</p>')
+    : S.mes === actual() ? `<button class="bt" id="bCerrar">Cerrar ${esc(mesTxt(S.mes))}</button>`
+    : `<p class="hint" style="margin:0 4px">El cierre de mes se hace sobre el período en curso (${actual()}).</p>`;
+  $('#vista').innerHTML = alertas + cuerpo + `<div style="margin:28px 0 8px">${cierre}</div>`;
 }
 
 function vTk() {
@@ -410,13 +460,14 @@ function vTk() {
   const pend = S.tickets.filter(t => !t.f_tickets_detalle.length).length;
   $('#vista').innerHTML = (pend ? `<p class="hint w" style="margin:12px 4px 10px">${pend} ticket${pend > 1 ? 's' : ''} con detalle pendiente</p>` : '<div style="height:10px"></div>') + '<div class="gl">' +
     S.tickets.map(t => {
-      const n = t.f_tickets_detalle.length, pag = pagTk(t);
-      return `<button class="it" data-tk="${t.id_ticket}"><span><b>#${t.id_ticket} ${esc(t.establecimiento)}</b><small class="${n ? '' : 'w'}">${dlabel(t.fecha)} ${dd(t.fecha)}, ${n ? n + ' productos' : 'detalle pendiente'}</small></span><span class="m">${n ? ars(totTk(t)) : (pag ? ars(pag) : '')}${n && pag ? `<small>Pagado ${ars(pag)}</small>` : ''}</span></button>`;
+      const n = t.f_tickets_detalle.length, u = unidTk(t), pag = pagTk(t);
+      return `<button class="it" data-tk="${t.id_ticket}"><span><b>#${t.id_ticket} ${esc(t.establecimiento)}</b><small class="${n ? '' : 'w'}">${dsem(t.fecha)}, ${n ? `${n} producto${n > 1 ? 's' : ''}, ${u} unidad${u !== 1 ? 'es' : ''}` : 'detalle pendiente'}</small></span><span class="m">${n ? ars(totTk(t)) : (pag ? ars(pag) : '')}${n && pag ? `<small>Pagado ${ars(pag)}</small>` : ''}</span></button>`;
     }).join('') + '</div>';
 }
 
 // ---------- Movimientos: alta, edición, baja ----------
 async function abrirMov(m, copia) {
+  if (m && !copia && m.id_estado_movimiento != idPend() && cerrado(m.fecha)) return toast(msgCerrado(m.fecha));
   S.edit = copia ? null : (m || null);
   if (!S.tickets.length) await cargarTickets();
   const e = $('#fMov').elements, T = id => nom(S.tipos, 'id_tipo_movimiento', id);
@@ -460,6 +511,9 @@ async function guardarMov(otro) {
     saldo_ars: a, saldo_usd: u, id_estado_movimiento: +e.estado.value, extra: e.extra.value.trim() || null, id_ticket: e.ticket.value && !nuevo ? +e.ticket.value : null};
   const aPend = row.id_estado_movimiento === idPend(), eraPend = !!S.edit && S.edit.id_estado_movimiento === idPend();
   row.fecha_vencimiento = aPend ? row.fecha : (S.edit ? (S.edit.fecha_vencimiento || (eraPend ? S.edit.fecha : null)) : null);
+  if (!aPend && cerrado(row.fecha)) return toast(msgCerrado(row.fecha));
+  if (S.edit && !eraPend && cerrado(S.edit.fecha)) return toast(msgCerrado(S.edit.fecha));
+  if (!aPend && fueraLimite(row.fecha)) return;
   let tid = null;
   if (nuevo) {
     const r = await db.from('f_tickets').insert({fecha: row.fecha, establecimiento: e.est.value.trim()}).select().single();
@@ -470,7 +524,8 @@ async function guardarMov(otro) {
                          : await db.from('f_movimientos').insert(row);
   if (error) { if (tid) await db.from('f_tickets').delete().eq('id_ticket', tid); return err(error); }
   toast(aPend ? `Guardado en Pendientes (vence el ${dd(row.fecha)})` : tid ? `Movimiento guardado con el ticket n.º ${tid}` : 'Movimiento guardado');
-  S.mes = row.fecha.slice(0, 7);
+  if (row.fecha.slice(0, 7) <= limite()) { S.mes = row.fecha.slice(0, 7); S.meses.add(S.mes); }
+  if (S.edit) await cargarMeses();
   if (otro) { e.ars.value = ''; e.usd.value = ''; e.extra.value = ''; e.ticket.value = ''; e.est.value = ''; $('#lEst').hidden = true; e.ars.focus(); } else $('#dMov').close();
   if (S.tab === 'tk') S.tab = 'mov';
   render();
@@ -486,43 +541,129 @@ $('#bBorrar').onclick = async () => {
   if (!confirm('¿Eliminar este movimiento?')) return;
   const {error} = await db.from('f_movimientos').delete().eq('id_movimiento', S.edit.id_movimiento);
   if (error) return err(error);
-  $('#dMov').close(); toast('Movimiento eliminado'); render();
+  $('#dMov').close(); toast('Movimiento eliminado'); await cargarMeses(); render();
 };
 
-// ---------- Copiar del mes anterior ----------
-async function abrirCopia() {
-  const [a, b] = rangoDe(shiftMes(S.mes, -1));
-  const {data, error} = await db.from('f_movimientos').select('*').gte('fecha', a).lt('fecha', b).order('fecha').order('id_movimiento');
+// ---------- Períodos: selector y cierre de mes ----------
+const cerrado = f => S.cerrados.has(f.slice(0, 7));
+const msgCerrado = f => `El período ${mesTxt(f.slice(0, 7))} está cerrado. Reabrilo desde el Resumen para modificarlo.`;
+const limite = () => shiftMes(actual(), 1);
+const actual = () => S.cerrados.size ? shiftMes([...S.cerrados].sort().pop(), 1) : hoy().slice(0, 7);
+function mesesDisp() {
+  return [...new Set([...S.meses, ...S.cerrados, actual(), hoy().slice(0, 7), S.mes])].filter(m => m <= limite()).sort();
+}
+async function cargarMeses() {
+  const set = new Set();
+  for (let d = 0; ; d += 1000) {
+    const {data, error} = await db.from('f_movimientos').select('fecha').order('fecha').range(d, d + 999);
+    if (error) { err(error); break; }
+    data.forEach(m => set.add(m.fecha.slice(0, 7)));
+    if (data.length < 1000) break;
+  }
+  S.meses = set;
+}
+function sincPeriodo() {
+  const l = mesesDisp(), sp = $('#selP'), i = l.indexOf(S.mes);
+  sp.innerHTML = l.slice().reverse().map(m => `<option value="${m}">${m}</option>`).join('');
+  sp.value = S.mes;
+  $('[data-m="-1"]').disabled = i <= 0; $('[data-m="1"]').disabled = i >= l.length - 1 && S.mes < limite();
+}
+function iniPeriodo() {
+  enhance($('#selP'));
+  $('#selP').addEventListener('change', () => { S.mes = $('#selP').value; render(); });
+}
+function pedirCierrePrevio(destino) {
+  const a = actual();
+  $('#cuCierre').innerHTML = `<h2>Cerrá ${esc(mesTxt(a))} primero</h2>
+    <p class="hint">No puede haber más de 2 meses sin cerrar. Para pasar a ${esc(mesTxt(destino))} tenés que cerrar antes ${esc(mesTxt(a))}.</p>
+    <div class="acc"><button type="button" class="bt s" data-cerrar>Ahora no</button><button type="button" class="bt" id="bIrCierre">Cerrar ${esc(mesTxt(a))}</button></div>`;
+  $('#cuCierre [data-cerrar]').onclick = () => $('#dCierre').close();
+  $('#bIrCierre').onclick = () => { $('#dCierre').close(); abrirCierre(a, destino); };
+  $('#dCierre').showModal();
+}
+// Bloquea fechas de movimientos fuera del límite
+function fueraLimite(f) {
+  if (f.slice(0, 7) <= limite()) return false;
+  pedirCierrePrevio(f.slice(0, 7)); return true;
+}
+async function abrirCierre(mes = S.mes, destino = null) {
+  if (mes !== actual()) return toast(`Solo se puede cerrar el período en curso (${actual()}).`);
+  const [ma, mb] = rangoDe(mes);
+  const [rm, pd] = await Promise.all([db.from('f_movimientos').select('*').gte('fecha', ma).lt('fecha', mb).neq('id_estado_movimiento', idPend()), pedirPend()]);
+  if (rm.error) return err(rm.error);
+  const MV = rm.data, PD = pd.filter(m => (m.fecha_vencimiento || m.fecha).slice(0, 7) === mes);
+  let ing = 0, gas = 0;
+  MV.forEach(m => { const t = nom(S.tipos, 'id_tipo_movimiento', m.id_tipo_movimiento); if (t === 'Crédito') ing += +m.saldo_ars; if (t === 'Débito') gas += +m.saldo_ars; });
+  const sig = destino || shiftMes(mes, 1), [a, b] = rangoDe(sig);
+  const nx = await db.from('f_movimientos').select('id_movimiento').gte('fecha', a).lt('fecha', b).neq('id_estado_movimiento', idPend());
+  const n = (nx.data || []).length, np = PD.length;
+  $('#cuCierre').innerHTML = `<h2>Cerrar ${esc(mesTxt(mes))}</h2>
+    <div class="vl"><span>Gastado</span><b>${ars(-gas)}</b></div>
+    <div class="vl"><span>Ingresos</span><b>${ars(ing)}</b></div>
+    <div class="vl"><span>Balance</span><b class="${cl(ing + gas)}">${ars(ing + gas)}</b></div>
+    <p class="hint">Una vez cerrado no se podrán cargar, editar ni borrar movimientos con fecha de ${esc(mesTxt(mes))}. Lo podés reabrir desde el Resumen mientras no cierres períodos posteriores.</p>
+    <p class="hint">Pasás a ${esc(mesTxt(sig))}, que ${n ? `<b class="neg">ya tiene ${n} movimiento${n > 1 ? 's' : ''} cargado${n > 1 ? 's' : ''}</b>` : 'empieza sin movimientos'}. ${np ? `Los ${np} pagos pendientes siguen disponibles en Pendientes.` : 'No tenés pagos pendientes.'}</p>
+    <div class="acc"><button type="button" class="bt s" data-cerrar>Cancelar</button><button type="button" class="bt" id="bOkCierre">Cerrar mes</button></div>`;
+  $('#cuCierre [data-cerrar]').onclick = () => $('#dCierre').close();
+  $('#bOkCierre').onclick = async () => {
+    const {error} = await db.from('f_periodos').insert({periodo: mes + '-01'});
+    if (error) return err(error);
+    const cerr = mes; S.cerrados.add(cerr); S.mes = destino && destino <= limite() ? destino : shiftMes(cerr, 1);
+    $('#dCierre').close(); toast(`${mesTxt(cerr)} cerrado. Ahora estás en ${mesTxt(S.mes)}.`); render();
+  };
+  $('#dCierre').showModal();
+}
+async function reabrir() {
+  if (!confirm(`¿Reabrir ${mesTxt(S.mes)}? Volverá a poder modificarse.`)) return;
+  const {error} = await db.from('f_periodos').delete().eq('periodo', S.mes + '-01');
   if (error) return err(error);
-  S.copia = data;
-  const [a2, b2] = rangoDe(S.mes);
-  const act = await db.from('f_movimientos').select('id_descripcion_movimiento').gte('fecha', a2).lt('fecha', b2);
-  const ya = new Set((act.data || []).map(m => m.id_descripcion_movimiento));
-  const fija = id => (S.descs.find(d => d.id_descripcion_movimiento === id) || {}).es_fijo;
-  $('#cuCopia').innerHTML = `<h2>Copiar del mes anterior</h2>
-    <p class="hint">Se copian a ${esc($('#mesTxt').textContent)} con el mismo día. Los débitos quedan en Pendientes, con esa fecha como vencimiento, hasta que los marques como pagados. Vienen tildados los de descripción fija que todavía no cargaste este mes (se definen en Listas).</p>` +
-    (data.length ? data.map(m => {
-      const cargado = ya.has(m.id_descripcion_movimiento), on = fija(m.id_descripcion_movimiento) && !cargado && !m.id_ticket;
-      return `<label class="cr"><input type="checkbox" value="${m.id_movimiento}"${on ? ' checked' : ''}><span><b>${esc(descN(m))}</b><small class="hint" style="display:block">${dd(m.fecha)}${m.extra ? ', ' + esc(m.extra) : ''}${cargado ? ', ya cargado este mes' : ''}</small></span><span class="m">${montos(m)}</span></label>`;
-    }).join('') : vacio('El mes anterior no tiene movimientos.')) +
-    '<div class="acc"><button class="bt s" data-cerrar>Cancelar</button><button class="bt" id="bCopiar">Copiar seleccionados</button></div>';
-  $('#cuCopia [data-cerrar]').onclick = () => $('#dCopia').close();
-  $('#bCopiar').onclick = async () => {
-    const ids = $$('#cuCopia input:checked').map(x => +x.value);
-    if (!ids.length) return toast('Marcá al menos un movimiento.');
-    const [y, mo] = S.mes.split('-').map(Number), ultimo = new Date(y, mo, 0).getDate();
-    const idPend = idDe(S.estados, 'id_estado_movimiento', 'Pendiente de pago'), idNA = idDe(S.estados, 'id_estado_movimiento', 'N/A'), idDeb = idDe(S.tipos, 'id_tipo_movimiento', 'Débito');
-    const rows = S.copia.filter(m => ids.includes(m.id_movimiento)).map(m => {
-      const f = `${S.mes}-${String(Math.min(+m.fecha.slice(8), ultimo)).padStart(2, '0')}`, deb = m.id_tipo_movimiento === idDeb;
-      return {fecha: f, id_tipo_movimiento: m.id_tipo_movimiento, id_descripcion_movimiento: m.id_descripcion_movimiento,
-        saldo_ars: m.saldo_ars, saldo_usd: m.saldo_usd, id_estado_movimiento: deb ? idPend : idNA,
-        fecha_vencimiento: deb ? f : null, extra: m.extra, id_ticket: null};
-    });
+  S.cerrados.delete(S.mes); toast(`${mesTxt(S.mes)} reabierto`); render();
+}
+
+// ---------- Carga de fijos (pestaña Pendientes) ----------
+async function abrirFijos() {
+  if (cerrado(S.mes + '-01')) return toast(msgCerrado(S.mes + '-01'));
+  const fijas = S.descs.filter(d => d.es_fijo);
+  if (!fijas.length) return toast('No hay descripciones marcadas como fijas. Marcalas en Listas.');
+  const ids = fijas.map(d => d.id_descripcion_movimiento), mm = S.mes, [a, b] = rangoDe(mm);
+  const [h, r1, r2] = await Promise.all([
+    db.from('f_movimientos').select('*').in('id_descripcion_movimiento', ids).order('fecha', {ascending: false}).limit(800),
+    db.from('f_movimientos').select('id_descripcion_movimiento').in('id_descripcion_movimiento', ids).gte('fecha', a).lt('fecha', b),
+    db.from('f_movimientos').select('id_descripcion_movimiento').in('id_descripcion_movimiento', ids).gte('fecha_vencimiento', a).lt('fecha_vencimiento', b)]);
+  const fe = [h, r1, r2].find(x => x.error); if (fe) return err(fe.error);
+  const ya = new Set([...r1.data, ...r2.data].map(m => m.id_descripcion_movimiento)), ult = {};
+  h.data.forEach(m => { if (!ult[m.id_descripcion_movimiento]) ult[m.id_descripcion_movimiento] = m; });
+  const deb = idDe(S.tipos, 'id_tipo_movimiento', 'Débito');
+  const filas = fijas.filter(d => { const u = ult[d.id_descripcion_movimiento]; return !u || u.id_tipo_movimiento === deb; });
+  const omit = fijas.length - filas.length;
+  $('#cuFijos').innerHTML = `<h2>Cargar fijos de ${esc(mesTxt(mm))}</h2>
+    <p class="hint">Se cargan como pagos pendientes con el vencimiento indicado. Los importes salen del último movimiento de cada descripción: revisalos y corregí los que cambian (luz, gas, etc.).${omit ? ` Se omiten ${omit} descripción${omit > 1 ? 'es' : ''} fija${omit > 1 ? 's' : ''} que ${omit > 1 ? 'son ingresos' : 'es un ingreso'}.` : ''}</p>` +
+    (filas.length ? filas.map(d => {
+      const u = ult[d.id_descripcion_movimiento], cargado = ya.has(d.id_descripcion_movimiento);
+      const dia = u ? +(u.fecha_vencimiento || u.fecha).slice(8) : 10, A = u ? Math.abs(+u.saldo_ars) : 0, U = u ? Math.abs(+u.saldo_usd) : 0, on = !cargado && (A > 0 || U > 0);
+      return `<div class="fx" data-d="${d.id_descripcion_movimiento}"><label class="chk" style="font-size:16px;color:var(--ink)"><input type="checkbox"${on ? ' checked' : ''}><b>${esc(d.descripcion)}</b></label>${cargado ? '<small class="hint">Ya cargado este mes</small>' : !u ? '<small class="hint">Sin historial: completá el importe</small>' : ''}
+        <div class="fg"><label>Día<input type="number" min="1" max="31" value="${dia}"></label><label>ARS<input type="number" step="0.01" inputmode="decimal" value="${A || ''}"></label><label>USD<input type="number" step="0.01" inputmode="decimal" value="${U || ''}"></label></div></div>`;
+    }).join('') : vacio('No hay fijos de tipo débito para cargar.')) +
+    '<div class="acc"><button type="button" class="bt s" data-cerrar>Cancelar</button><button type="button" class="bt" id="bOkFijos">Cargar pendientes</button></div>';
+  $('#cuFijos [data-cerrar]').onclick = () => $('#dFijos').close();
+  $('#bOkFijos').onclick = async () => {
+    const [y, mo] = mm.split('-').map(Number), ultimo = new Date(y, mo, 0).getDate(), rows = [];
+    for (const fx of $$('#cuFijos .fx')) {
+      if (!fx.querySelector('input[type=checkbox]').checked) continue;
+      const id = +fx.dataset.d, d = S.descs.find(x => x.id_descripcion_movimiento === id), i = fx.querySelectorAll('.fg input');
+      const dia = parseInt(i[0].value), A = parseFloat(i[1].value) || 0, U = parseFloat(i[2].value) || 0;
+      if (!(dia >= 1 && dia <= 31)) return toast(`Revisá el día de ${d.descripcion}.`);
+      if (!A && !U) return toast(`Completá el importe de ${d.descripcion} o destildalo.`);
+      const f = `${mm}-${String(Math.min(dia, ultimo)).padStart(2, '0')}`, u = ult[id];
+      rows.push({fecha: f, id_tipo_movimiento: deb, id_descripcion_movimiento: id, saldo_ars: -A, saldo_usd: -U,
+        id_estado_movimiento: idPend(), fecha_vencimiento: f, extra: u ? u.extra : null, id_ticket: null});
+    }
+    if (!rows.length) return toast('No hay nada tildado para cargar.');
     const {error} = await db.from('f_movimientos').insert(rows);
     if (error) return err(error);
-    $('#dCopia').close(); toast(`${rows.length} movimientos copiados`); render();
+    $('#dFijos').close(); toast(`${rows.length} pendientes cargados para ${mesTxt(mm)}`); render();
   };
-  $('#dCopia').showModal();
+  $('#dFijos').showModal();
 }
 
 // ---------- Tickets ----------
@@ -605,6 +746,8 @@ $('#fTk').onsubmit = async ev => {
     if (viejos.length) { r = await db.from('f_tickets_detalle').delete().in('id_ticket_detalle', viejos); if (r.error) return err(r.error); }
     $('#dTk').close(); toast('Ticket actualizado'); S.tab = 'tk'; S.tickets = []; S.prods = null; return render();
   }
+  if ((parseFloat(e.pag.value) || 0) > 0 && cerrado(e.fecha.value)) return toast(msgCerrado(e.fecha.value));
+  if ((parseFloat(e.pag.value) || 0) > 0 && fueraLimite(e.fecha.value)) return;
   const {data: t, error} = await db.from('f_tickets').insert({fecha: e.fecha.value, establecimiento: e.est.value.trim()}).select().single();
   if (error) return err(error);
   const r2 = await db.from('f_tickets_detalle').insert(lineas.map(l => ({...l, id_ticket: t.id_ticket})));
@@ -622,9 +765,9 @@ function verTk(id) {
   const t = S.tickets.find(x => x.id_ticket === id); if (!t) return;
   const cn = i => { const c = S.cats.find(c => c.id_categoria === i); return c ? c.categoria_principal + ' / ' + c.categoria_secundaria : ''; };
   const n = t.f_tickets_detalle.length, pag = pagTk(t);
-  $('#verTk').innerHTML = `<h2>#${t.id_ticket} ${esc(t.establecimiento)}</h2><p class="hint">${dlabel(t.fecha)} ${dd(t.fecha)}</p>` +
+  $('#verTk').innerHTML = `<h2>#${t.id_ticket} ${esc(t.establecimiento)}</h2><p class="hint">${dsem(t.fecha)}</p>` +
     (n ? t.f_tickets_detalle.map(l => `<div class="vl"><span>${esc(l.producto)}<small>${l.cantidad} × ${ars(l.precio_unitario)}, ${esc(cn(l.id_categoria))}</small></span><b>${ars(l.precio_total)}</b></div>`).join('') +
-      `<div class="vl"><b>Total de productos</b><b>${ars(totTk(t))}</b></div>` : '<p class="hint w">Todavía no cargaste los productos de este ticket.</p>') +
+      `<div class="vl"><span><b>Total</b><small>${n} producto${n > 1 ? 's' : ''}, ${unidTk(t)} unidad${unidTk(t) !== 1 ? 'es' : ''}</small></span><b>${ars(totTk(t))}</b></div>` : '<p class="hint w">Todavía no cargaste los productos de este ticket.</p>') +
     (pag ? `<div class="vl"><span>Pagado según el movimiento</span><b>${ars(pag)}</b></div>` : '') +
     `<div class="acc"><button class="bt d" id="bDelTk">Eliminar ticket</button><button class="bt s" data-cerrar>Cerrar</button><button class="bt" id="bEdTk">${n ? 'Editar productos' : 'Cargar productos'}</button></div>`;
   $('#verTk [data-cerrar]').onclick = () => $('#dVer').close();
@@ -648,7 +791,7 @@ function vCfg() {
     <div class="add"><button class="bt" data-bk="json">Respaldo completo (JSON)</button><button class="bt s" data-bk="mov">Movimientos (CSV)</button><button class="bt s" data-bk="prod">Productos (CSV)</button></div>
     <p class="hint" style="margin:18px 4px 0">Lo que ya se usó en movimientos o productos no se puede eliminar: renombralo.</p>
     <h2 style="margin:18px 4px 4px">Descripciones de movimiento</h2>
-    <p class="hint" style="margin:0 4px 8px">"Fija" marca las que se repiten todos los meses: se tildan solas al copiar del mes anterior.</p>
+    <p class="hint" style="margin:0 4px 8px">"Fija" marca las que se repiten todos los meses: se cargan juntas desde Pendientes con "Cargar fijos".</p>
     <form class="add" id="fDesc"><input name="n" placeholder="Nueva descripción" required maxlength="100" autocomplete="off"><button class="bt">Agregar</button></form>
     ${S.descs.map(d => `<div class="fl"><span>${esc(d.descripcion)}</span><label class="chk"><input type="checkbox" data-fijo="${d.id_descripcion_movimiento}"${d.es_fijo ? ' checked' : ''}>Fija</label>${btn('d', d.id_descripcion_movimiento)}</div>`).join('')}
     </div><div>
@@ -757,6 +900,7 @@ $('#pkq').onkeydown = e => {
 $('#pkl').onclick = e => { const b = e.target.closest('.po'); if (b) elegirPick(+b.dataset.i); };
 $('#dPick').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 ['tipo', 'desc', 'estado', 'ticket'].forEach(n => enhance($('#fMov').elements[n], n === 'ticket' ? {vacio: true} : {}));
+iniPeriodo();
 
 // ---------- Respaldo ----------
 async function traerTodo(t, ord) {
@@ -794,7 +938,7 @@ async function respaldo(tipo) {
 
 // ---------- Eventos generales ----------
 $$('nav button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; render(); });
-$$('[data-m]').forEach(b => b.onclick = () => { moverMes(+b.dataset.m); render(); });
+$$('[data-m]').forEach(b => b.onclick = () => { if (moverMes(+b.dataset.m)) render(); });
 $('#fab').onclick = () => S.tab === 'tk' ? abrirTk() : abrirMov();
 $$('dialog [data-cerrar]').forEach(b => b.onclick = () => b.closest('dialog').close());
 $('#vista').onclick = e => {
@@ -803,7 +947,10 @@ $('#vista').onclick = e => {
   if (b) verTk(+b.dataset.tk);
   if (p) pagar(+p.dataset.pay);
   if (k) respaldo(k.dataset.bk);
-  if (e.target.closest('#bCopia')) abrirCopia();
+  if (e.target.closest('#bFijos')) abrirFijos();
+  if (e.target.closest('#bCerrar')) abrirCierre();
+  if (e.target.closest('#bReabrir')) reabrir();
+  const go = e.target.closest('[data-go]'); if (go) { S.tab = go.dataset.go; render(); }
   if (S.tab === 'cfg') cfgClick(e);
 };
 $('#vista').onchange = async e => {
