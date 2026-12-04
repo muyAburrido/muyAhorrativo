@@ -1,0 +1,7 @@
+{
+  "name": "muyahorrativo-pruebas",
+  "private": true,
+  "description": "Prueba de punta a punta: la app en Chromium contra un PostgreSQL local (ver CLAUDE.md)",
+  "scripts": { "e2e": "node e2e.js" },
+  "dependencies": { "pg": "^8.13.0", "@supabase/supabase-js": "2.45.4" }
+}

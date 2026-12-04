@@ -277,7 +277,7 @@ const mesTxt = ym => { const [y, m] = ym.split('-').map(Number); return new Date
 const nom = (a, k, id) => (a.find(x => x[k] == id) || {}).descripcion;
 const idDe = (a, k, n) => (a.find(x => x.descripcion === n) || {})[k];
 const idPend = () => idDe(S.estados, 'id_estado_movimiento', 'Pendiente de pago');
-const S = {tipos: [], estados: [], descs: [], cats: [], tickets: [], movs: [], tab: 'res', mes: hoy().slice(0, 7), edit: null, prods: null, cerrados: new Set(), pends: [], pendAll: [], pendTodos: false, meses: new Set()};
+const S = {tipos: [], estados: [], descs: [], cats: [], tickets: [], movs: [], tab: 'res', mes: hoy().slice(0, 7), edit: null, prods: null, cerrados: new Set(), abiertos: [], pends: [], pendAll: [], pendTodos: false, meses: new Set()};
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let tt;
@@ -297,7 +297,7 @@ function rango() {
 }
 function moverMes(d) {
   const l = mesesDisp(), i = l.indexOf(S.mes) + d;
-  if (d > 0 && S.mes >= limite()) { pedirCierrePrevio(shiftMes(S.mes, 1)); return false; }
+  if (d > 0 && i >= l.length) { iniciarMes(); return false; }
   if (i >= 0 && i < l.length) S.mes = l[i];
   return true;
 }
@@ -315,9 +315,8 @@ async function arrancar() {
     db.from('d_categoria').select('*').order('categoria_principal').order('categoria_secundaria')]);
   const e = r.find(x => x.error); if (e) return err(e.error);
   [S.tipos, S.estados, S.descs, S.cats] = r.map(x => x.data);
-  const pr = await db.from('f_periodos').select('periodo');
-  if (pr.error) toast('Falta ejecutar 06_cierre_de_mes.sql en Supabase para usar el cierre de mes.');
-  else { S.cerrados = new Set(pr.data.map(p => String(p.periodo).slice(0, 7))); S.mes = actual(); }
+  if (!(await cargarPeriodos(true))) return;
+  S.mes = actual();
   await cargarMeses();
   render();
 }
@@ -349,6 +348,7 @@ async function cargarTickets() {
 
 // ---------- Vistas ----------
 async function render() {
+  if (S.bloqueo) { $('#vista').innerHTML = S.bloqueo; $('#fab').hidden = true; return; }
   sincPeriodo();
   $('#selMes').hidden = ['tk', 'cfg'].includes(S.tab); $('#fab').hidden = S.tab === 'cfg';
   $$('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.t === S.tab));
@@ -386,8 +386,7 @@ function pagar(id) {
 $('#fPago').onsubmit = async e => {
   e.preventDefault();
   const m = S.pago, fp = e.target.elements.fp.value;
-  if (cerrado(fp)) return toast(msgCerrado(fp));
-  if (fp.slice(0, 7) > limite()) { $('#dPago').close(); return fueraLimite(fp); }
+  if (!(await asegurarPeriodo(fp))) return;
   const {error} = await db.from('f_movimientos').update({id_estado_movimiento: idDe(S.estados, 'id_estado_movimiento', 'Pagado'),
     fecha: fp, fecha_vencimiento: m.fecha_vencimiento || m.fecha}).eq('id_movimiento', m.id_movimiento);
   if (error) return err(error);
@@ -403,7 +402,8 @@ function avisoResp() {
   return dias > 30 ? `<p class="hint w" style="margin:10px 4px 0">${u ? 'Hace más de 30 días que no descargás un respaldo.' : 'Todavía no descargaste ningún respaldo.'} Podés hacerlo en la pestaña Listas.</p>` : '';
 }
 function vMov() {
-  const barra = avisoResp() + (cerrado(S.mes + '-01') ? '<p class="hint w" style="margin:10px 4px 0">Período cerrado: solo lectura.</p>' : '');
+  const barra = avisoResp() + (cerrado(S.mes + '-01') ? '<p class="hint w" style="margin:10px 4px 0">Período cerrado: solo lectura.</p>'
+    : !abierto(S.mes + '-01') ? '<p class="hint w" style="margin:10px 4px 0">Este mes no está iniciado: no se pueden cargar movimientos en él.</p>' : '');
   if (!S.movs.length) return $('#vista').innerHTML = barra + vacio('No hay movimientos este mes. Tocá + para cargar el primero.');
   let h = barra, dia = '';
   for (const m of S.movs) {
@@ -447,11 +447,16 @@ function vRes() {
     ${filas.map(([d, v]) => `<div class="row"><span>${esc(d)}</span><span>${ars(-v)} (${Math.round(v / tot * 100)}%)</span><i><u style="width:${v / max * 100}%"></u></i></div>`).join('') || vacio('Sin gastos este mes.')}
     </div></div>`;
 
-  const cer = cerrado(S.mes + '-01'), ult = [...S.cerrados].sort().pop();
+  const cer = cerrado(S.mes + '-01'), ult = [...S.cerrados].sort().pop(), [a0, a1] = S.abiertos;
+  const descartable = abierto(S.mes + '-01') && S.mes === ultimoPer() && S.abiertos.length > 1 && !S.movs.length;
   const cierre = cer
-    ? '<p class="hint w" style="margin:0 4px 8px">Este período está cerrado: solo lectura.</p>' + (S.mes === ult ? '<button class="bt s" id="bReabrir">Reabrir este mes</button>' : '<p class="hint" style="margin:0 4px">Para reabrirlo, reabrí antes los períodos posteriores.</p>')
-    : S.mes === actual() ? `<button class="bt" id="bCerrar">Cerrar ${esc(mesTxt(S.mes))}</button>`
-    : `<p class="hint" style="margin:0 4px">El cierre de mes se hace sobre el período en curso (${actual()}).</p>`;
+    ? '<p class="hint w" style="margin:0 4px 8px">Este período está cerrado: solo lectura.</p>' + (S.mes !== ult ? '<p class="hint" style="margin:0 4px">Para reabrirlo, reabrí antes los períodos posteriores.</p>'
+      : S.abiertos.length < 2 ? '<button class="bt s" id="bReabrir">Reabrir este mes</button>'
+      : `<p class="hint" style="margin:0 4px">Para reabrirlo no puede haber 2 meses abiertos (hoy están ${esc(a0)} y ${esc(a1)}). Si ${esc(a1)} no tiene movimientos, podés descartarlo desde su Resumen.</p>`)
+    : !abierto(S.mes + '-01') ? '<p class="hint" style="margin:0 4px">Este mes no está iniciado.</p>'
+    : (S.mes === actual() ? `<button class="bt" id="bCerrar">Cerrar ${esc(mesTxt(S.mes))}</button>`
+      : `<p class="hint" style="margin:0 4px">El cierre de mes se hace sobre el período en curso (${esc(actual())}).</p>`)
+      + (descartable ? `<p class="hint" style="margin:14px 4px 8px">¿Lo iniciaste por error? Como no tiene movimientos, lo podés descartar.</p><button class="bt d" id="bDescartar">Descartar ${esc(mesTxt(S.mes))}</button>` : '');
   $('#vista').innerHTML = alertas + cuerpo + `<div style="margin:28px 0 8px">${cierre}</div>`;
 }
 
@@ -511,20 +516,21 @@ async function guardarMov(otro) {
     saldo_ars: a, saldo_usd: u, id_estado_movimiento: +e.estado.value, extra: e.extra.value.trim() || null, id_ticket: e.ticket.value && !nuevo ? +e.ticket.value : null};
   const aPend = row.id_estado_movimiento === idPend(), eraPend = !!S.edit && S.edit.id_estado_movimiento === idPend();
   row.fecha_vencimiento = aPend ? row.fecha : (S.edit ? (S.edit.fecha_vencimiento || (eraPend ? S.edit.fecha : null)) : null);
-  if (!aPend && cerrado(row.fecha)) return toast(msgCerrado(row.fecha));
   if (S.edit && !eraPend && cerrado(S.edit.fecha)) return toast(msgCerrado(S.edit.fecha));
-  if (!aPend && fueraLimite(row.fecha)) return;
-  let tid = null;
+  if (!aPend && !(await asegurarPeriodo(row.fecha))) return;
+  let tid = null, error;
   if (nuevo) {
-    const r = await db.from('f_tickets').insert({fecha: row.fecha, establecimiento: e.est.value.trim()}).select().single();
-    if (r.error) return err(r.error);
-    tid = r.data.id_ticket; row.id_ticket = tid; S.tickets = [];
+    // Ticket nuevo + movimiento en una sola transacción (función guardar_ticket de la base)
+    const r = await db.rpc('guardar_ticket', {p_ticket: {fecha: row.fecha, establecimiento: e.est.value.trim()},
+      p_lineas: null, p_mov: S.edit ? {...row, id_movimiento: S.edit.id_movimiento} : row});
+    error = r.error; tid = r.data; S.tickets = [];
+  } else {
+    ({error} = S.edit ? await db.from('f_movimientos').update(row).eq('id_movimiento', S.edit.id_movimiento)
+                      : await db.from('f_movimientos').insert(row));
   }
-  const {error} = S.edit ? await db.from('f_movimientos').update(row).eq('id_movimiento', S.edit.id_movimiento)
-                         : await db.from('f_movimientos').insert(row);
-  if (error) { if (tid) await db.from('f_tickets').delete().eq('id_ticket', tid); return err(error); }
+  if (error) return err(error);
   toast(aPend ? `Guardado en Pendientes (vence el ${dd(row.fecha)})` : tid ? `Movimiento guardado con el ticket n.º ${tid}` : 'Movimiento guardado');
-  if (row.fecha.slice(0, 7) <= limite()) { S.mes = row.fecha.slice(0, 7); S.meses.add(S.mes); }
+  if (row.fecha.slice(0, 7) <= ultimoPer()) { S.mes = row.fecha.slice(0, 7); S.meses.add(S.mes); }
   if (S.edit) await cargarMeses();
   if (otro) { e.ars.value = ''; e.usd.value = ''; e.extra.value = ''; e.ticket.value = ''; e.est.value = ''; $('#lEst').hidden = true; e.ars.focus(); } else $('#dMov').close();
   if (S.tab === 'tk') S.tab = 'mov';
@@ -544,13 +550,35 @@ $('#bBorrar').onclick = async () => {
   $('#dMov').close(); toast('Movimiento eliminado'); await cargarMeses(); render();
 };
 
-// ---------- Períodos: selector y cierre de mes ----------
+// ---------- Períodos: selector, inicio y cierre de mes ----------
+// f_periodos guarda los meses iniciados: cerrado_el vacío = abierto. La base (script 07)
+// hace cumplir las mismas reglas que la app: máximo 2 meses abiertos, se inician de a uno
+// y en orden, solo se cierra el más viejo y solo se reabre el último cerrado.
 const cerrado = f => S.cerrados.has(f.slice(0, 7));
+const abierto = f => S.abiertos.includes(f.slice(0, 7));
 const msgCerrado = f => `El período ${mesTxt(f.slice(0, 7))} está cerrado. Reabrilo desde el Resumen para modificarlo.`;
-const limite = () => shiftMes(actual(), 1);
-const actual = () => S.cerrados.size ? shiftMes([...S.cerrados].sort().pop(), 1) : hoy().slice(0, 7);
+const actual = () => S.abiertos[0] || hoy().slice(0, 7);
+const ultimoPer = () => [...S.cerrados, ...S.abiertos].sort().pop() || hoy().slice(0, 7);
+const proximo = () => (S.cerrados.size || S.abiertos.length) ? shiftMes(ultimoPer(), 1) : hoy().slice(0, 7);
+async function cargarPeriodos(inicio) {
+  const {data, error} = await db.from('f_periodos').select('periodo,cerrado_el,iniciado_el').order('periodo');
+  if (error) {
+    console.error(error);   // Sin el script 07 la app queda bloqueada: con el esquema viejo, iniciar un mes lo guardaría como cerrado
+    S.bloqueo = vacio('Falta ejecutar <b>07_periodos_y_ticket_atomico.sql</b> en el SQL Editor de Supabase. Hasta entonces la app no puede usarse.');
+    $('#vista').innerHTML = S.bloqueo; $('#fab').hidden = true;
+    return false;
+  }
+  S.cerrados = new Set(data.filter(p => p.cerrado_el).map(p => String(p.periodo).slice(0, 7)));
+  S.abiertos = data.filter(p => !p.cerrado_el).map(p => String(p.periodo).slice(0, 7));
+  if (inicio && !S.abiertos.length) {   // Nunca queda sin un mes abierto: inicia el siguiente
+    const n = proximo(), r = await db.from('f_periodos').insert({periodo: n + '-01'});
+    if (r.error) { err(r.error); return false; }
+    S.abiertos = [n];
+  }
+  return true;
+}
 function mesesDisp() {
-  return [...new Set([...S.meses, ...S.cerrados, actual(), hoy().slice(0, 7), S.mes])].filter(m => m <= limite()).sort();
+  return [...new Set([...S.meses, ...S.cerrados, ...S.abiertos, S.mes])].filter(m => m <= ultimoPer()).sort();
 }
 async function cargarMeses() {
   const set = new Set();
@@ -564,27 +592,65 @@ async function cargarMeses() {
 }
 function sincPeriodo() {
   const l = mesesDisp(), sp = $('#selP'), i = l.indexOf(S.mes);
-  sp.innerHTML = l.slice().reverse().map(m => `<option value="${m}">${m}</option>`).join('');
+  sp.innerHTML = l.slice().reverse().map(m => `<option value="${m}">${m}${cerrado(m) ? ' (cerrado)' : ''}</option>`).join('')
+    + `<option value="__nuevo">+ Iniciar mes nuevo (${proximo()})</option>`;   // siempre la última opción
   sp.value = S.mes;
-  $('[data-m="-1"]').disabled = i <= 0; $('[data-m="1"]').disabled = i >= l.length - 1 && S.mes < limite();
+  $('[data-m="-1"]').disabled = i <= 0;
 }
 function iniPeriodo() {
   enhance($('#selP'));
-  $('#selP').addEventListener('change', () => { S.mes = $('#selP').value; render(); });
+  $('#selP').addEventListener('change', () => {
+    const v = $('#selP').value;
+    if (v === '__nuevo') { $('#selP').value = S.mes; iniciarMes(); return; }
+    S.mes = v; render();
+  });
+}
+// Diálogo genérico del panel de cierre. Devuelve una promesa: true si se confirmó.
+function dlgPeriodo(html, boton, accion) {
+  return new Promise(res => {
+    $('#cuCierre').innerHTML = html + `<div class="acc"><button type="button" class="bt s" data-cerrar>Ahora no</button><button type="button" class="bt" id="bOkPer">${boton}</button></div>`;
+    const fin = v => { $('#dCierre').onclose = null; $('#dCierre').close(); res(v); };
+    $('#cuCierre [data-cerrar]').onclick = () => fin(false);
+    $('#dCierre').onclose = () => res(false);
+    $('#bOkPer').onclick = async ev => { ev.target.disabled = true; const ok = await accion(); ev.target.disabled = false; if (ok) fin(true); };
+    $('#dCierre').showModal();
+  });
+}
+// Inicia el mes siguiente al último, validando que no queden más de 2 meses abiertos.
+async function iniciarMes(motivo = '') {
+  const n = proximo();
+  if (S.abiertos.length >= 2) { pedirCierrePrevio(n); return false; }
+  const txt = S.abiertos.length
+    ? `Vas a tener 2 meses abiertos: ${esc(mesTxt(S.abiertos[0]))} y ${esc(mesTxt(n))}. Para iniciar otro mes vas a tener que cerrar ${esc(mesTxt(S.abiertos[0]))}.`
+    : `Pasa a ser el mes en curso.`;
+  const ok = await dlgPeriodo(`<h2>Iniciar ${esc(mesTxt(n))}</h2>${motivo ? `<p class="hint w">${motivo}</p>` : ''}<p class="hint">${txt}</p>`, `Iniciar ${esc(mesTxt(n))}`, async () => {
+    const {error} = await db.from('f_periodos').insert({periodo: n + '-01'});
+    if (error) { err(error); await cargarPeriodos(); sincPeriodo(); return false; }
+    return true;
+  });
+  if (!ok) return false;
+  S.abiertos.push(n); S.mes = n; toast(`${mesTxt(n)} iniciado`); render();
+  return true;
+}
+// Antes de guardar un movimiento (no pendiente) en una fecha: el mes tiene que estar abierto.
+// Si es el próximo mes y hay lugar, ofrece iniciarlo; si no, pide cerrar el mes en curso.
+async function asegurarPeriodo(f) {
+  const m = f.slice(0, 7);
+  if (abierto(f)) return true;
+  if (cerrado(f)) { toast(msgCerrado(f)); return false; }
+  if (m < proximo()) { toast(`El período ${m} no está iniciado y es anterior a los meses abiertos: no se pueden cargar movimientos en él.`); return false; }
+  if (m > proximo() || S.abiertos.length >= 2) { pedirCierrePrevio(m); return false; }
+  return iniciarMes(`La fecha ${dd(f)} cae en ${esc(mesTxt(m))}, que todavía no está iniciado.`);
 }
 function pedirCierrePrevio(destino) {
   const a = actual();
   $('#cuCierre').innerHTML = `<h2>Cerrá ${esc(mesTxt(a))} primero</h2>
-    <p class="hint">No puede haber más de 2 meses sin cerrar. Para pasar a ${esc(mesTxt(destino))} tenés que cerrar antes ${esc(mesTxt(a))}.</p>
+    <p class="hint">No puede haber más de 2 meses abiertos. Para pasar a ${esc(mesTxt(destino))} tenés que cerrar antes ${esc(mesTxt(a))}.</p>
     <div class="acc"><button type="button" class="bt s" data-cerrar>Ahora no</button><button type="button" class="bt" id="bIrCierre">Cerrar ${esc(mesTxt(a))}</button></div>`;
+  $('#dCierre').onclose = null;
   $('#cuCierre [data-cerrar]').onclick = () => $('#dCierre').close();
   $('#bIrCierre').onclick = () => { $('#dCierre').close(); abrirCierre(a, destino); };
   $('#dCierre').showModal();
-}
-// Bloquea fechas de movimientos fuera del límite
-function fueraLimite(f) {
-  if (f.slice(0, 7) <= limite()) return false;
-  pedirCierrePrevio(f.slice(0, 7)); return true;
 }
 async function abrirCierre(mes = S.mes, destino = null) {
   if (mes !== actual()) return toast(`Solo se puede cerrar el período en curso (${actual()}).`);
@@ -594,30 +660,39 @@ async function abrirCierre(mes = S.mes, destino = null) {
   const MV = rm.data, PD = pd.filter(m => (m.fecha_vencimiento || m.fecha).slice(0, 7) === mes);
   let ing = 0, gas = 0;
   MV.forEach(m => { const t = nom(S.tipos, 'id_tipo_movimiento', m.id_tipo_movimiento); if (t === 'Crédito') ing += +m.saldo_ars; if (t === 'Débito') gas += +m.saldo_ars; });
-  const sig = destino || shiftMes(mes, 1), [a, b] = rangoDe(sig);
+  const sig = S.abiertos[1] || shiftMes(mes, 1), [a, b] = rangoDe(sig);
   const nx = await db.from('f_movimientos').select('id_movimiento').gte('fecha', a).lt('fecha', b).neq('id_estado_movimiento', idPend());
   const n = (nx.data || []).length, np = PD.length;
-  $('#cuCierre').innerHTML = `<h2>Cerrar ${esc(mesTxt(mes))}</h2>
+  const ok = await dlgPeriodo(`<h2>Cerrar ${esc(mesTxt(mes))}</h2>
     <div class="vl"><span>Gastado</span><b>${ars(-gas)}</b></div>
     <div class="vl"><span>Ingresos</span><b>${ars(ing)}</b></div>
     <div class="vl"><span>Balance</span><b class="${cl(ing + gas)}">${ars(ing + gas)}</b></div>
     <p class="hint">Una vez cerrado no se podrán cargar, editar ni borrar movimientos con fecha de ${esc(mesTxt(mes))}. Lo podés reabrir desde el Resumen mientras no cierres períodos posteriores.</p>
-    <p class="hint">Pasás a ${esc(mesTxt(sig))}, que ${n ? `<b class="neg">ya tiene ${n} movimiento${n > 1 ? 's' : ''} cargado${n > 1 ? 's' : ''}</b>` : 'empieza sin movimientos'}. ${np ? `Los ${np} pagos pendientes siguen disponibles en Pendientes.` : 'No tenés pagos pendientes.'}</p>
-    <div class="acc"><button type="button" class="bt s" data-cerrar>Cancelar</button><button type="button" class="bt" id="bOkCierre">Cerrar mes</button></div>`;
-  $('#cuCierre [data-cerrar]').onclick = () => $('#dCierre').close();
-  $('#bOkCierre').onclick = async () => {
-    const {error} = await db.from('f_periodos').insert({periodo: mes + '-01'});
-    if (error) return err(error);
-    const cerr = mes; S.cerrados.add(cerr); S.mes = destino && destino <= limite() ? destino : shiftMes(cerr, 1);
-    $('#dCierre').close(); toast(`${mesTxt(cerr)} cerrado. Ahora estás en ${mesTxt(S.mes)}.`); render();
-  };
-  $('#dCierre').showModal();
+    <p class="hint">${S.abiertos[1] ? `Seguís en ${esc(mesTxt(sig))}, que ya está iniciado` : `Se inicia ${esc(mesTxt(sig))}`} y ${n ? `<b class="neg">tiene ${n} movimiento${n > 1 ? 's' : ''} cargado${n > 1 ? 's' : ''}</b>` : 'no tiene movimientos'}. ${np ? `Los ${np} pagos pendientes siguen disponibles en Pendientes.` : 'No tenés pagos pendientes.'}</p>`,
+    'Cerrar mes', async () => {
+      const {error} = await db.rpc('cerrar_mes', {p_periodo: mes + '-01'});
+      if (error) { err(error); return false; }
+      return true;
+    });
+  if (!ok) return;
+  await cargarPeriodos(true);
+  S.mes = destino && abierto(destino + '-01') ? destino : actual();
+  toast(`${mesTxt(mes)} cerrado. Ahora estás en ${mesTxt(S.mes)}.`); render();
+  if (destino && destino === proximo() && S.abiertos.length < 2) iniciarMes();
 }
 async function reabrir() {
+  if (S.abiertos.length >= 2) return toast('No se puede reabrir: ya hay 2 meses abiertos.');
   if (!confirm(`¿Reabrir ${mesTxt(S.mes)}? Volverá a poder modificarse.`)) return;
+  const {error} = await db.from('f_periodos').update({cerrado_el: null}).eq('periodo', S.mes + '-01');
+  if (error) return err(error);
+  await cargarPeriodos(); toast(`${mesTxt(S.mes)} reabierto`); render();
+}
+async function descartarMes() {
+  if (!confirm(`¿Descartar ${mesTxt(S.mes)}? Deja de estar iniciado (no tiene movimientos). Los pendientes que venzan en él no se tocan.`)) return;
   const {error} = await db.from('f_periodos').delete().eq('periodo', S.mes + '-01');
   if (error) return err(error);
-  S.cerrados.delete(S.mes); toast(`${mesTxt(S.mes)} reabierto`); render();
+  const m = S.mes; await cargarPeriodos(true); S.mes = S.abiertos[S.abiertos.length - 1]; S.meses.delete(m);
+  toast(`${mesTxt(m)} descartado`); render();
 }
 
 // ---------- Carga de fijos (pestaña Pendientes) ----------
@@ -737,29 +812,24 @@ $('#fTk').onsubmit = async ev => {
     lineas.push({producto: p.value.trim(), precio_unitario: parseFloat(pr.value), cantidad: parseInt(q.value), id_categoria: +c});
   }
   if (!lineas.length) return toast('Agregá al menos un producto.');
-  if (S.editTk) {
-    const t0 = S.editTk, viejos = t0.f_tickets_detalle.map(l => l.id_ticket_detalle);
-    let r = await db.from('f_tickets').update({fecha: e.fecha.value, establecimiento: e.est.value.trim()}).eq('id_ticket', t0.id_ticket);
-    if (r.error) return err(r.error);
-    r = await db.from('f_tickets_detalle').insert(lineas.map(l => ({...l, id_ticket: t0.id_ticket})));
-    if (r.error) return err(r.error);
-    if (viejos.length) { r = await db.from('f_tickets_detalle').delete().in('id_ticket_detalle', viejos); if (r.error) return err(r.error); }
-    $('#dTk').close(); toast('Ticket actualizado'); S.tab = 'tk'; S.tickets = []; S.prods = null; return render();
-  }
-  if ((parseFloat(e.pag.value) || 0) > 0 && cerrado(e.fecha.value)) return toast(msgCerrado(e.fecha.value));
-  if ((parseFloat(e.pag.value) || 0) > 0 && fueraLimite(e.fecha.value)) return;
-  const {data: t, error} = await db.from('f_tickets').insert({fecha: e.fecha.value, establecimiento: e.est.value.trim()}).select().single();
-  if (error) return err(error);
-  const r2 = await db.from('f_tickets_detalle').insert(lineas.map(l => ({...l, id_ticket: t.id_ticket})));
-  if (r2.error) { await db.from('f_tickets').delete().eq('id_ticket', t.id_ticket); return err(r2.error); }
-  const pag = parseFloat(e.pag.value) || 0;
+  // Ticket + productos (+ gasto pagado) en una sola transacción: si algo falla no se guarda nada.
+  const tk = {id_ticket: S.editTk ? S.editTk.id_ticket : null, fecha: e.fecha.value, establecimiento: e.est.value.trim()};
+  const pag = S.editTk ? 0 : parseFloat(e.pag.value) || 0;
+  let mov = null;
   if (pag > 0) {
-    const r3 = await db.from('f_movimientos').insert({fecha: e.fecha.value, id_tipo_movimiento: idDe(S.tipos, 'id_tipo_movimiento', 'Débito'),
-      id_descripcion_movimiento: idDe(S.descs, 'id_descripcion_movimiento', 'Consumibles hogar'), saldo_ars: -pag, saldo_usd: 0,
-      id_estado_movimiento: idDe(S.estados, 'id_estado_movimiento', 'N/A'), extra: e.est.value.trim(), id_ticket: t.id_ticket});
-    if (r3.error) err(r3.error);
+    if (!(await asegurarPeriodo(tk.fecha))) return;
+    const idCons = idDe(S.descs, 'id_descripcion_movimiento', 'Consumibles hogar');
+    if (!idCons) return toast('No existe la descripción "Consumibles hogar" para el gasto pagado.');
+    mov = {fecha: tk.fecha, id_tipo_movimiento: idDe(S.tipos, 'id_tipo_movimiento', 'Débito'), id_descripcion_movimiento: idCons,
+      saldo_ars: -pag, saldo_usd: 0, id_estado_movimiento: idDe(S.estados, 'id_estado_movimiento', 'N/A'), extra: tk.establecimiento, fecha_vencimiento: null};
   }
-  $('#dTk').close(); toast('Ticket guardado'); S.tab = 'tk'; S.tickets = []; S.prods = null; render();
+  const btn = ev.submitter; if (btn) btn.disabled = true;
+  const {data: tid, error} = await db.rpc('guardar_ticket', {p_ticket: tk, p_lineas: lineas, p_mov: mov});
+  if (btn) btn.disabled = false;
+  if (error) return err(error);
+  if (mov) S.meses.add(tk.fecha.slice(0, 7));
+  $('#dTk').close(); toast(S.editTk ? 'Ticket actualizado' : `Ticket n.º ${tid} guardado` + (mov ? ' con su gasto' : ''));
+  S.tab = 'tk'; S.tickets = []; S.prods = null; render();
 };
 function verTk(id) {
   const t = S.tickets.find(x => x.id_ticket === id); if (!t) return;
@@ -917,7 +987,7 @@ async function respaldo(tipo) {
   try {
     toast('Preparando descarga…');
     const T = [['d_tipo_mov', 'id_tipo_movimiento'], ['d_estado_mov', 'id_estado_movimiento'], ['d_descripcion_mov', 'id_descripcion_movimiento'], ['d_categoria', 'id_categoria'],
-      ['f_tickets', 'id_ticket'], ['f_tickets_detalle', 'id_ticket_detalle'], ['f_movimientos', 'id_movimiento']];
+      ['f_tickets', 'id_ticket'], ['f_tickets_detalle', 'id_ticket_detalle'], ['f_movimientos', 'id_movimiento'], ['f_periodos', 'periodo']];
     const D = {}; for (const [t, o] of T) D[t] = await traerTodo(t, o);
     const f = hoy(), M = (a, k) => Object.fromEntries(a.map(x => [x[k], x]));
     if (tipo === 'json') {
@@ -950,6 +1020,7 @@ $('#vista').onclick = e => {
   if (e.target.closest('#bFijos')) abrirFijos();
   if (e.target.closest('#bCerrar')) abrirCierre();
   if (e.target.closest('#bReabrir')) reabrir();
+  if (e.target.closest('#bDescartar')) descartarMes();
   const go = e.target.closest('[data-go]'); if (go) { S.tab = go.dataset.go; render(); }
   if (S.tab === 'cfg') cfgClick(e);
 };
